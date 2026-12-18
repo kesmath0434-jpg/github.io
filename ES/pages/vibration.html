@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibration Propagation Map</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/vibration_style.css">
+</head>
+
+<body>
+    <div id="map"></div>
+
+    <div class="control-panel">
+        <h1>振動シミュレータ</h1>
+
+        <div class="input-group">
+            <label>原単位の設定</label>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <div style="flex: 1;">
+                    <label for="refLevel" style="font-size: 0.8rem;">振動レベル (dB)</label>
+                    <input type="number" id="refLevel" value="75" min="0" max="150">
+                </div>
+                <div style="padding-top: 18px;"></div>
+                <div style="flex: 1;">
+                    <label for="refDistance" style="font-size: 0.8rem;">距離 (m)</label>
+                    <input type="number" id="refDistance" value="10" min="1" max="1000">
+                </div>
+            </div>
+        </div>
+
+
+
+        <p class="instruction">地図をクリックして振動源を追加 (最大10地点)</p>
+
+        <div id="sources-list" style="margin-bottom: 1rem; max-height: 100px; overflow-y: auto;"></div>
+
+        <div class="button-group" style="display: flex; gap: 10px;">
+            <button id="calcBtn">計算して表示</button>
+            <button id="clearBtn" style="background-color: #ef4444;">地点クリア</button>
+        </div>
+
+
+
+        <div id="result-legend" class="hidden">
+            <h3>凡例 (振動レベル)</h3>
+            <div class="legend-item"><span class="color-box" style="background: rgba(255, 0, 0, 0.4)"></span> &gt; 75dB
+                (強い揺れ)</div>
+            <div class="legend-item"><span class="color-box" style="background: rgba(255, 165, 0, 0.4)"></span> 70-75dB
+                (特定建設作業)</div>
+            <div class="legend-item"><span class="color-box" style="background: rgba(255, 255, 0, 0.4)"></span> 65-70dB
+                (要請限度付近)</div>
+            <div class="legend-item"><span class="color-box" style="background: rgba(0, 128, 0, 0.4)"></span> 60-65dB
+                (知覚可能)</div>
+            <div class="legend-item"><span class="color-box" style="background: rgba(0, 0, 255, 0.4)"></span> &lt; 60dB
+                (静穏)</div>
+        </div>
+
+        <div style="margin-top: 20px; text-align: right;">
+            <a href="noise.html" style="font-size: 0.85rem; color: #2563eb; text-decoration: none;">&rarr;
+                騒音シミュレータへ</a><br>
+            <a href="../../index.html"
+                style="font-size: 0.85rem; color: #2563eb; text-decoration: none; margin-top: 6px; display: inline-block;">&larr;
+                ポータルへ戻る</a>
+        </div>
+    </div>
+
+    <div class="map-selector-panel">
+        <label
+            style="font-size: 0.875rem; font-weight: 500; color: #374151; display: block; margin-bottom: 0.5rem;">地図の種類</label>
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+            <label style="display: flex; align-items: center; font-weight: normal; font-size: 0.9rem;">
+                <input type="radio" name="mapType" value="gsi" checked style="margin-right: 8px;"> 国土地理院地図
+            </label>
+            <label style="display: flex; align-items: center; font-weight: normal; font-size: 0.9rem;">
+                <input type="radio" name="mapType" value="gsi_aerial" style="margin-right: 8px;"> 国土地理院地図 (航空写真)
+            </label>
+            <label style="display: flex; align-items: center; font-weight: normal; font-size: 0.9rem;">
+                <input type="radio" name="mapType" value="google" style="margin-right: 8px;"> Google Maps
+            </label>
+            <label style="display: flex; align-items: center; font-weight: normal; font-size: 0.9rem;">
+                <input type="radio" name="mapType" value="google_aerial" style="margin-right: 8px;"> Google Maps
+                (航空写真)
+            </label>
+            <label style="display: flex; align-items: center; font-weight: normal; font-size: 0.9rem;">
+                <input type="radio" name="mapType" value="osm" style="margin-right: 8px;"> OpenStreetMap
+            </label>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="../js/vibration_script.js"></script>
+</body>
+
+</html>

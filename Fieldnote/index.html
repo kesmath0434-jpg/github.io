@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1f4e3d">
+  <title>FieldNote Lite - 環境調査 簡易野帳</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">FN</span>
+        <div>
+          <h1 class="brand-title">FieldNote Lite</h1>
+          <p class="brand-subtitle">環境調査 簡易野帳（Web版）</p>
+        </div>
+      </div>
+      <div class="header-status">
+        <span id="autosaveStatus" class="status-pill" aria-live="polite">準備完了</span>
+        <a href="../index.html" class="portal-back-link">&larr; ポータルへ戻る</a>
+      </div>
+    </div>
+
+    <nav class="tab-nav" role="tablist" aria-label="シート切替">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="note">
+        野帳入力 <span class="tab-sheet">note</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="records">
+        保存済み記録 <span id="recordsCountBadge" class="count-badge">0</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="list">
+        リスト一覧 <span class="tab-sheet">list</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="input">
+        入力規則 <span class="tab-sheet">input</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== タブ1: 野帳入力 (note) ==================== -->
+    <section id="tab-note" class="tab-panel active" role="tabpanel">
+      <!-- 基本情報 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">基本情報</h2>
+          <span id="editingBanner" class="editing-banner hidden"></span>
+        </div>
+
+        <div class="header-grid">
+          <div class="field-group">
+            <label for="projectName" class="field-label">業務名</label>
+            <input type="text" id="projectName" class="field-input" placeholder="例：〇〇川定期水質調査" autocomplete="off">
+          </div>
+
+          <div class="field-group">
+            <label for="surveyor" class="field-label">調査員</label>
+            <input type="text" id="surveyor" class="field-input" placeholder="例：山田 太郎" autocomplete="name">
+          </div>
+
+          <div class="field-group">
+            <label for="siteName1" class="field-label">地点名1</label>
+            <input type="text" id="siteName1" class="field-input" placeholder="例：No.1 上流" autocomplete="off">
+          </div>
+
+          <div class="field-group">
+            <label for="siteName2" class="field-label">地点名2</label>
+            <input type="text" id="siteName2" class="field-input" placeholder="例：右岸 / 流心" autocomplete="off">
+          </div>
+
+          <div class="field-group">
+            <label for="siteName3" class="field-label">地点名3</label>
+            <input type="text" id="siteName3" class="field-input" placeholder="例：表層 / 補足" autocomplete="off">
+          </div>
+
+          <div class="field-group field-auto">
+            <label for="surveyDate" class="field-label">調査年月日</label>
+            <div class="input-with-btn">
+              <input type="date" id="surveyDate" class="field-input field-datetime">
+              <button type="button" id="btnSetToday" class="btn btn-subtle btn-compact" title="今日の日付を設定">今日</button>
+            </div>
+          </div>
+
+          <div class="field-group field-auto">
+            <label for="surveyTime" class="field-label">時刻</label>
+            <div class="input-with-btn">
+              <input type="time" id="surveyTime" class="field-input field-datetime">
+              <button type="button" id="btnSetNow" class="btn btn-subtle btn-compact" title="現在時刻を設定">現在</button>
+            </div>
+          </div>
+
+          <div class="field-group field-survey-type">
+            <label for="surveyType" class="field-label">調査内容 <span class="label-hint">連動リスト</span></label>
+            <select id="surveyType" class="field-select field-accent-select">
+              <option value="">-- 選択してください --</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 測定・観察項目 -->
+      <div class="card">
+        <div class="card-header card-header-wrap">
+          <div>
+            <h2 class="card-title">調査項目・記録</h2>
+            <p class="card-desc">「調査内容」に応じて項目リストが連動し、項目に応じて選択肢と入力規則が切り替わります。</p>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="btnFillPreset" class="btn btn-outline btn-sm" disabled>
+              標準項目を一括セット
+            </button>
+            <button type="button" id="btnAddRow" class="btn btn-outline btn-sm">
+              ＋ 行を追加
+            </button>
+            <button type="button" id="btnClearRows" class="btn btn-ghost btn-sm">
+              明細クリア
+            </button>
+          </div>
+        </div>
+
+        <div id="validationSummary" class="alert-box alert-error hidden" role="alert"></div>
+
+        <div class="items-table-header" aria-hidden="true">
+          <div class="col-no">#</div>
+          <div class="col-item">項目（B列）</div>
+          <div class="col-option">選択値（C列）</div>
+          <div class="col-value">手入力 / 数値（D列）</div>
+          <div class="col-act"></div>
+        </div>
+
+        <div id="itemsContainer" class="items-container">
+          <!-- JSで動的に行を描画 -->
+        </div>
+      </div>
+
+      <!-- 出力・保存アクション -->
+      <div class="card action-card">
+        <div class="export-options">
+          <label for="csvFormatSelect" class="field-label">CSV出力形式（UTF-8 BOM付き）</label>
+          <select id="csvFormatSelect" class="field-select">
+            <option value="table">一覧テーブル形式（1行1項目・Excel集計/GIS向き）</option>
+            <option value="sheet">野帳シート形式（Excel noteシート構成）</option>
+          </select>
+        </div>
+
+        <div class="action-buttons">
+          <button type="button" id="btnDownloadCsv" class="btn btn-primary btn-lg">
+            CSVダウンロード（BOM付き）
+          </button>
+          <button type="button" id="btnSaveRecord" class="btn btn-secondary btn-lg">
+            記録リストに保存
+          </button>
+          <button type="button" id="btnPreviewCsv" class="btn btn-outline">
+            CSVプレビュー
+          </button>
+          <button type="button" id="btnResetForm" class="btn btn-danger-ghost">
+            新規・リセット
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== タブ2: 保存済み記録 ==================== -->
+    <section id="tab-records" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header card-header-wrap">
+          <div>
+            <h2 class="card-title">保存済み記録（この端末内）</h2>
+            <p class="card-desc">複数地点の野帳を一時保存し、まとめて1つのBOM付きCSVとしてダウンロードできます。</p>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="btnDownloadAllCsv" class="btn btn-primary btn-sm" disabled>
+              全件まとめてCSVダウンロード
+            </button>
+            <button type="button" id="btnClearAllRecords" class="btn btn-danger-ghost btn-sm" disabled>
+              全件削除
+            </button>
+          </div>
+        </div>
+
+        <div id="recordsList" class="records-list">
+          <!-- JSで描画 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== タブ3: リスト一覧 (list) ==================== -->
+    <section id="tab-list" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">調査内容と連動項目（list シート）</h2>
+            <p class="card-desc"><code>data/master.json</code> に定義されている連動プルダウンのマスターデータです。</p>
+          </div>
+        </div>
+        <div id="listSurveyGrid" class="master-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">各測定項目の選択肢リスト（C列プルダウン）</h2>
+            <p class="card-desc">選択肢が空の項目は、野帳画面のD列（手入力 / 数値欄）に直接入力します。</p>
+          </div>
+        </div>
+        <div id="listOptionsGrid" class="master-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== タブ4: 入力規則 (input) ==================== -->
+    <section id="tab-input" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">入力規則一覧（input シート）</h2>
+            <p class="card-desc">Excelのカスタム入力規則（VLOOKUP + IFS）をブラウザ上でリアルタイム検証します。</p>
+          </div>
+        </div>
+
+        <div class="rule-legend">
+          <span class="rule-badge rule-text">text：文字列（数値のみは不可）</span>
+          <span class="rule-badge rule-int">0：整数のみ</span>
+          <span class="rule-badge rule-dec">-1 / -2 / -3：数値（小数第1〜3位目安）</span>
+          <span class="rule-badge rule-free">free：自由入力</span>
+        </div>
+
+        <div class="table-scroll">
+          <table class="rules-table">
+            <thead>
+              <tr>
+                <th>項目名（lookup）</th>
+                <th>規則コード（blank-input）</th>
+                <th>動作・入力チェック内容</th>
+                <th>単位目安</th>
+              </tr>
+            </thead>
+            <tbody id="inputRulesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CSVプレビューモーダル -->
+  <div id="csvModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="csvModalTitle">
+    <div class="modal-backdrop" id="csvModalBackdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="csvModalTitle">CSVプレビュー（UTF-8 BOM付き）</h3>
+        <button type="button" id="btnCloseCsvModal" class="btn-icon" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note">先頭に UTF-8 BOM (<code>EF BB BF</code>) を付与して出力します。Excel やスマートフォンのアプリで文字化けせず開けます。</p>
+        <pre id="csvPreviewText" class="csv-preview-box"></pre>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnCopyCsv" class="btn btn-outline">クリップボードにコピー</button>
+        <button type="button" id="btnModalDownload" class="btn btn-primary">このCSVをダウンロード</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="data/master.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

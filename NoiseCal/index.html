@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noise Propagation Map</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/noise_style.css">
+</head>
+
+<body>
+    <div id="map"></div>
+
+    <div class="control-panel" id="controlPanel">
+        <div class="panel-header" data-toggle-target="controlPanel">
+            <h1>騒音シミュレータ</h1>
+            <button type="button" class="panel-toggle-btn" aria-expanded="true" aria-controls="controlPanelBody" title="ウィンドウを畳む / 開く">
+                <span class="toggle-label">畳む</span>
+                <svg class="toggle-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="panel-body" id="controlPanelBody">
+            <div class="input-group">
+                <label>原単位の設定</label>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <div style="flex: 1; display: flex; flex-direction: column;">
+                        <label for="noiseLevel" style="font-size: 0.8rem; margin-bottom: 5px;">1m地点での騒音レベル (dB)</label>
+                        <input type="number" id="noiseLevel" value="100" min="0" max="200">
+                    </div>
+                </div>
+            </div>
+
+            <p class="instruction">地図をクリックして音源を追加 (最大10地点)</p>
+
+            <div id="sources-list" style="margin-bottom: 1rem; max-height: 100px; overflow-y: auto;"></div>
+
+            <div class="button-group" style="display: flex; gap: 10px;">
+                <button id="calcBtn">計算して表示</button>
+                <button id="clearBtn" style="background-color: #ef4444;">地点クリア</button>
+            </div>
+
+            <div id="result-legend" class="hidden">
+                <h3>凡例 (距離減衰)</h3>
+                <div class="legend-item"><span class="color-box" style="background: rgba(255, 0, 0, 0.4)"></span> &gt; 80dB
+                    (危険)</div>
+                <div class="legend-item"><span class="color-box" style="background: rgba(255, 165, 0, 0.4)"></span> 70-80dB
+                    (うるさい)</div>
+                <div class="legend-item"><span class="color-box" style="background: rgba(255, 255, 0, 0.4)"></span> 60-70dB
+                    (普通)</div>
+                <div class="legend-item"><span class="color-box" style="background: rgba(0, 128, 0, 0.4)"></span> 50-60dB
+                    (静か)</div>
+                <div class="legend-item"><span class="color-box" style="background: rgba(0, 0, 255, 0.4)"></span> &lt; 50dB
+                    (深夜の静けさ)</div>
+            </div>
+
+            <div style="margin-top: 20px; text-align: right;">
+                <a href="../VibrationCal/index.html" style="font-size: 0.85rem; color: #2563eb; text-decoration: none;">&rarr;
+                    振動シミュレータへ</a><br>
+                <a href="../index.html"
+                    style="font-size: 0.85rem; color: #2563eb; text-decoration: none; margin-top: 6px; display: inline-block;">&larr;
+                    ポータルへ戻る</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="map-selector-panel" id="mapSelectorPanel">
+        <div class="panel-header" data-toggle-target="mapSelectorPanel">
+            <span class="panel-title">地図の種類</span>
+            <button type="button" class="panel-toggle-btn" aria-expanded="true" aria-controls="mapSelectorBody" title="ウィンドウを畳む / 開く">
+                <span class="toggle-label">畳む</span>
+                <svg class="toggle-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+            </button>
+        </div>
+        <div class="panel-body" id="mapSelectorBody">
+            <div style="display: flex; flex-direction: column; gap: 5px;">
+                <label style="display: flex; align-items: center; font-weight: normal; font-size: 0.9rem;">
+                    <input type="radio" name="mapType" value="gsi" checked style="margin-right: 8px;"> 国土地理院地図
+                </label>
+                <label style="display: flex; align-items: center; font-weight: normal; font-size: 0.9rem;">
+                    <input type="radio" name="mapType" value="gsi_aerial" style="margin-right: 8px;"> 国土地理院地図 (航空写真)
+                </label>
+                <label style="display: flex; align-items: center; font-weight: normal; font-size: 0.9rem;">
+                    <input type="radio" name="mapType" value="google" style="margin-right: 8px;"> Google Maps
+                </label>
+                <label style="display: flex; align-items: center; font-weight: normal; font-size: 0.9rem;">
+                    <input type="radio" name="mapType" value="google_aerial" style="margin-right: 8px;"> Google Maps
+                    (航空写真)
+                </label>
+                <label style="display: flex; align-items: center; font-weight: normal; font-size: 0.9rem;">
+                    <input type="radio" name="mapType" value="osm" style="margin-right: 8px;"> OpenStreetMap
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="js/noise_script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,746 @@
+/* =========================================================
+   緊急用 電子小黒板 Webアプリ スタイルシート
+   ========================================================= */
+
+:root {
+  --board-bg: #1e4d2b;
+  --board-frame: #8b5a2b;
+  --board-text: #ffffff;
+  --board-line: rgba(255, 255, 255, 0.85);
+  --accent-green: #1e4d2b;
+  --accent-orange: #e67e22;
+  --accent-orange-dark: #d35400;
+  --danger-red: #e74c3c;
+  --btn-green: #27ae60;
+  --btn-green-border: #2ecc71;
+  --bg-page: #f0f2f5;
+  --bg-preview: #2c3e50;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  background-color: var(--bg-page);
+  color: #333;
+  overflow: hidden;
+}
+
+body {
+  height: 100dvh;
+}
+
+/* ユーティリティ */
+.hidden {
+  display: none !important;
+}
+
+/* ================= 工事用黒板デザイン（共通） ================= */
+.blackboard {
+  background-color: var(--board-bg);
+  border: 4px solid var(--board-frame);
+  color: var(--board-text);
+  padding: 5px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.blackboard table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.blackboard th,
+.blackboard td {
+  border: 1px solid var(--board-line);
+  padding: 4px 6px;
+  text-align: left;
+  vertical-align: middle;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.blackboard th {
+  width: 28%;
+  font-weight: normal;
+  text-align: center;
+  background-color: rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+}
+
+.blackboard td.remarks {
+  height: 44px;
+  vertical-align: top;
+}
+
+/* ================= 画面1：編集＆ワード管理 ================= */
+#screen-edit {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 上部：黒板プレビュー＋カメラ起動＋確認事項 */
+.preview-area {
+  flex: 0 0 auto;
+  background-color: var(--bg-preview);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px 10px;
+  gap: 8px;
+}
+
+.edit-top-bar {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.edit-app-title {
+  color: #ecf0f1;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 0.02em;
+}
+
+.portal-back-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 11.5px;
+  font-weight: bold;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.portal-back-link:hover,
+.portal-back-link:active {
+  background: rgba(255, 255, 255, 0.26);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.preview-area .blackboard {
+  width: 100%;
+  max-width: 360px;
+}
+
+.start-action-wrap {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.btn-camera-start {
+  width: 100%;
+  padding: 11px 12px;
+  background-color: var(--accent-orange);
+  color: #fff;
+  font-size: 15px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+  transition: background-color 0.15s, opacity 0.15s;
+}
+
+.btn-camera-start:active:not(:disabled) {
+  background-color: var(--accent-orange-dark);
+}
+
+.btn-camera-start:disabled {
+  background-color: #7f8c8d;
+  color: #dfe6e9;
+  cursor: not-allowed;
+  box-shadow: none;
+  opacity: 0.78;
+}
+
+/* 確認事項・同意チェックボックス */
+.notice-box {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 234, 167, 0.55);
+  border-radius: 6px;
+  padding: 6px 8px;
+  color: #f7f9fa;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.notice-text {
+  margin-bottom: 5px;
+  color: #ffeaa7;
+}
+
+.notice-agree {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  color: #fff;
+  font-size: 11.5px;
+  user-select: none;
+}
+
+.notice-agree input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--btn-green);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* 下部：タブ切り替えエリア */
+.control-area {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  overflow: hidden;
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 2px solid #ddd;
+  flex-shrink: 0;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 11px 8px;
+  background: #ecf0f1;
+  border: none;
+  font-size: 14px;
+  font-weight: bold;
+  color: #555;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background: #fff;
+  color: var(--accent-green);
+  border-bottom: 3px solid var(--accent-green);
+}
+
+.tab-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+/* フォーム要素 */
+.form-group {
+  margin-bottom: 12px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 4px;
+  color: #444;
+}
+
+.input-row {
+  display: flex;
+  gap: 6px;
+}
+
+.input-row select {
+  width: 42%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 13px;
+  background-color: #f9f9f9;
+}
+
+.input-row input,
+.full-input {
+  flex: 1;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+textarea.full-input {
+  resize: vertical;
+  min-height: 54px;
+  line-height: 1.4;
+}
+
+.date-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.btn-date-today {
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: bold;
+  background: #ecf0f1;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  color: #333;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* ワード集管理リスト */
+.word-add-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.word-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+.word-card {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 10px;
+  margin-bottom: 10px;
+  background: #fafafa;
+}
+
+.word-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-weight: bold;
+  margin-bottom: 8px;
+  color: var(--accent-green);
+}
+
+.word-card-title {
+  word-break: break-word;
+}
+
+.word-sub-section {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed #e0e0e0;
+}
+
+.word-sub-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: bold;
+  color: #555;
+  margin-bottom: 5px;
+}
+
+.word-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.word-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #fff;
+  border: 1px solid #d0d7de;
+  border-radius: 14px;
+  padding: 3px 8px 3px 10px;
+  font-size: 12px;
+  color: #333;
+}
+
+.word-chip-del {
+  background: transparent;
+  border: none;
+  color: #999;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.word-chip-del:hover,
+.word-chip-del:active {
+  color: var(--danger-red);
+}
+
+.word-empty {
+  font-size: 12px;
+  color: #888;
+}
+
+.btn-small {
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: bold;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  background: var(--btn-green);
+  color: #fff;
+  white-space: nowrap;
+}
+
+.btn-danger {
+  background: var(--danger-red);
+}
+
+.btn-secondary {
+  background: #7f8c8d;
+}
+
+/* ================= 画面2：カメラ撮影画面（ファインダー分離型） ================= */
+#screen-camera {
+  display: none;
+  flex-direction: column;
+  width: 100vw;
+  height: 100dvh;
+  background: #111;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+#screen-camera.active {
+  display: flex;
+}
+
+/* 上部操作バー（映像には被らない） */
+.cam-top-bar {
+  flex: 0 0 auto;
+  background: #1c1c1e;
+  border-bottom: 1px solid #333;
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.cam-btn {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: #2c2c2e;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cam-btn:active {
+  opacity: 0.8;
+}
+
+.cam-btn.cals-on {
+  background: var(--btn-green);
+  border-color: var(--btn-green-border);
+}
+
+.cam-btn.cals-off {
+  background: #2980b9;
+  border-color: #5dade2;
+}
+
+/* 中央ステージ：この空き領域内に最大サイズでファインダー枠を配置 */
+.cam-stage {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background: #000;
+  overflow: hidden;
+  position: relative;
+}
+
+/* 出力アスペクト比と完全一致させるファインダー枠 */
+#viewfinder {
+  position: relative;
+  width: 320px;
+  height: 240px;
+  background: #000;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+#video-preview {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* ファインダー枠内にのみ重なるドラッグ可能な黒板 */
+#overlay-board {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  border-width: 3px;
+  padding: 3px;
+  touch-action: none;
+  cursor: grab;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+#overlay-board:active {
+  cursor: grabbing;
+}
+
+#overlay-board table {
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+#overlay-board th,
+#overlay-board td {
+  padding: 2px 4px;
+}
+
+#overlay-board th {
+  width: 31%;
+  padding: 2px 2px;
+}
+
+#overlay-board td.remarks {
+  height: auto;
+  min-height: 22px;
+}
+
+.cam-info-bar {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #bbb;
+  text-align: center;
+  line-height: 1.3;
+}
+
+/* 下部操作バー（映像には被らない） */
+.cam-bottom-bar {
+  flex: 0 0 auto;
+  background: #1c1c1e;
+  border-top: 1px solid #333;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.cam-bottom-side {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.cam-bottom-side.right {
+  justify-content: flex-end;
+}
+
+.shutter-btn {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #fff;
+  border: 4px solid #aaa;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px #1c1c1e, 0 0 0 4px #666;
+}
+
+.shutter-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.shutter-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* スマホ横向き時のカメラ画面最適化（上下バーをコンパクトにしてファインダーを広く確保） */
+@media (orientation: landscape) and (max-height: 520px) {
+  #screen-camera {
+    flex-direction: row;
+  }
+
+  .cam-top-bar {
+    flex-direction: column;
+    justify-content: space-between;
+    border-bottom: none;
+    border-right: 1px solid #333;
+    padding: 10px 8px;
+    width: auto;
+    max-width: 140px;
+  }
+
+  .cam-top-bar .cam-btn {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+    font-size: 11px;
+    padding: 7px 6px;
+  }
+
+  .cam-bottom-bar {
+    flex-direction: column-reverse;
+    justify-content: space-between;
+    border-top: none;
+    border-left: 1px solid #333;
+    padding: 10px 8px;
+    width: 112px;
+  }
+
+  .cam-bottom-side {
+    flex: 0 0 auto;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .cam-bottom-side.right {
+    justify-content: center;
+  }
+
+  .cam-bottom-bar .cam-btn {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+    font-size: 11px;
+    padding: 7px 6px;
+  }
+}
+
+/* ================= 撮影結果確認モーダル ================= */
+#result-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.92);
+  z-index: 50;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  gap: 10px;
+}
+
+#result-modal.active {
+  display: flex;
+}
+
+#result-img {
+  max-width: 100%;
+  max-height: 68dvh;
+  border: 2px solid #fff;
+  background: #000;
+}
+
+.result-meta {
+  color: #dfe6e9;
+  font-size: 12px;
+  text-align: center;
+}
+
+.result-note {
+  color: #b2bec3;
+  font-size: 11px;
+  text-align: center;
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.result-actions .cam-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 編集画面：横長・PC画面でも見やすくする微調整 */
+@media (min-width: 720px) {
+  .edit-top-bar,
+  .preview-area .blackboard,
+  .start-action-wrap {
+    max-width: 440px;
+  }
+
+  .control-area {
+    align-items: center;
+  }
+
+  .tabs,
+  .tab-content {
+    width: 100%;
+    max-width: 680px;
+  }
+}
+
+/* 高さが小さい画面（小型スマホ・横向き・キーボード展開時）では編集画面全体をスクロール可能にする */
+@media (max-height: 680px) {
+  #screen-edit {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .control-area {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+
+  .tab-content {
+    overflow-y: visible;
+  }
+}

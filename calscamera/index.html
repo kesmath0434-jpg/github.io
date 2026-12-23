@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>緊急用 電子小黒板 Webアプリ</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ================= 画面1：編集＆ワード管理 ================= -->
+  <div id="screen-edit">
+    <div class="preview-area">
+      <div class="edit-top-bar">
+        <span class="edit-app-title">電子小黒板カメラ</span>
+        <a href="../index.html" class="portal-back-link">&larr; ポータルへ戻る</a>
+      </div>
+
+      <div class="blackboard" id="preview-board">
+        <table>
+          <tr><th>業務名</th><td id="pv-project"></td></tr>
+          <tr><th>地点名</th><td id="pv-location"></td></tr>
+          <tr><th>調査名</th><td id="pv-survey"></td></tr>
+          <tr><th>撮影日</th><td id="pv-date"></td></tr>
+          <tr><th>備考</th><td id="pv-remarks" class="remarks"></td></tr>
+        </table>
+      </div>
+
+      <div class="start-action-wrap">
+        <button type="button" class="btn-camera-start" id="btn-start-camera" disabled>📷 カメラを起動して撮影へ</button>
+        <div class="notice-box">
+          <p class="notice-text">
+            <strong>【確認事項】</strong>本ツールは個人作成の緊急・記録用アプリです。業務上の運用ルールや発注者の基準（電子納品要領・改ざん検知・小黒板情報電子化等の要件）によっては、本アプリで撮影した写真が認可されない場合があります。提出基準や用途をご確認のうえご使用ください。
+          </p>
+          <label class="notice-agree" for="chk-notice-agree">
+            <input type="checkbox" id="chk-notice-agree">
+            <span>上記の確認事項を理解したうえでカメラを起動する</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="control-area">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-target="tab-input">黒板入力</button>
+        <button type="button" class="tab-btn" data-target="tab-words">ワード集管理</button>
+      </div>
+
+      <!-- タブ1：黒板入力 -->
+      <div id="tab-input" class="tab-content active">
+        <div class="form-group">
+          <label for="inp-project">業務名（選択 または 直接入力）</label>
+          <div class="input-row">
+            <select id="sel-project" aria-label="業務名の候補"><option value="">-- 業務選択 --</option></select>
+            <input type="text" id="inp-project" placeholder="業務名を入力">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="inp-location">地点名（選択 または 直接入力）</label>
+          <div class="input-row">
+            <select id="sel-location" aria-label="地点名の候補"><option value="">-- 地点選択 --</option></select>
+            <input type="text" id="inp-location" placeholder="地点名を入力">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="inp-survey">調査名（選択 または 直接入力）</label>
+          <div class="input-row">
+            <select id="sel-survey" aria-label="調査名の候補"><option value="">-- 調査選択 --</option></select>
+            <input type="text" id="inp-survey" placeholder="調査名を入力">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="inp-date">撮影日</label>
+          <div class="date-row">
+            <input type="text" id="inp-date" class="full-input" placeholder="YYYY/MM/DD">
+            <button type="button" class="btn-date-today" id="btn-set-today">今日</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="inp-remarks">備考（自由記述・改行可）</label>
+          <textarea id="inp-remarks" class="full-input" rows="2" placeholder="状況・メモなど"></textarea>
+        </div>
+      </div>
+
+      <!-- タブ2：ワード集管理 -->
+      <div id="tab-words" class="tab-content">
+        <div class="word-add-bar">
+          <input type="text" id="new-project-name" class="full-input" placeholder="新しい業務名を追加">
+          <button type="button" class="btn-small" id="btn-add-project">追加</button>
+        </div>
+        <div class="word-toolbar">
+          <button type="button" class="btn-small btn-secondary" id="btn-reset-words">初期データに戻す</button>
+        </div>
+        <div id="word-tree-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 画面2：カメラ撮影画面（ファインダー分離型） ================= -->
+  <div id="screen-camera">
+    <div class="cam-top-bar">
+      <button type="button" class="cam-btn" id="btn-back-edit">← 黒板を直す</button>
+      <button type="button" class="cam-btn cals-on" id="btn-toggle-cals">CALS: ON (1280×960)</button>
+    </div>
+
+    <div class="cam-stage" id="cam-stage">
+      <div id="viewfinder">
+        <video id="video-preview" autoplay playsinline muted></video>
+
+        <!-- ファインダー枠内でのみドラッグ移動できる黒板 -->
+        <div class="blackboard" id="overlay-board">
+          <table>
+            <tr><th>業務名</th><td id="ov-project"></td></tr>
+            <tr><th>地点名</th><td id="ov-location"></td></tr>
+            <tr><th>調査名</th><td id="ov-survey"></td></tr>
+            <tr><th>撮影日</th><td id="ov-date"></td></tr>
+            <tr><th>備考</th><td id="ov-remarks" class="remarks"></td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="cam-info-bar" id="cam-info">出力: CALS (1280×960) ／ 黒板は枠内でドラッグ移動できます</div>
+    </div>
+
+    <div class="cam-bottom-bar">
+      <div class="cam-bottom-side">
+        <button type="button" class="cam-btn" id="btn-board-size">黒板: 中</button>
+      </div>
+      <button type="button" class="shutter-btn" id="btn-shutter" aria-label="撮影" disabled></button>
+      <div class="cam-bottom-side right"></div>
+    </div>
+  </div>
+
+  <!-- ================= 撮影結果確認モーダル ================= -->
+  <div id="result-modal" role="dialog" aria-modal="true" aria-label="撮影結果">
+    <img id="result-img" alt="撮影結果">
+    <p class="result-meta" id="result-meta"></p>
+    <p class="result-note">※iPhoneは画像を長押し「写真に保存」、または「共有・保存」ボタンでも保存できます</p>
+    <div class="result-actions">
+      <button type="button" class="cam-btn" id="btn-close-modal">閉じる（撮影へ）</button>
+      <button type="button" class="cam-btn cals-off hidden" id="btn-share">共有・保存</button>
+      <a id="btn-download" class="cam-btn cals-on" download>端末に保存</a>
+    </div>
+  </div>
+
+  <canvas id="render-canvas" class="hidden"></canvas>
+
+  <script src="js/storage.js" defer></script>
+  <script src="js/blackboard.js" defer></script>
+  <script src="js/words.js" defer></script>
+  <script src="js/camera.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>
